@@ -94,31 +94,25 @@ async def get_single_place(project_id: str, external_id: int):
 
 @app.post("/projects", response_model=ProjectResponse)
 async def create_project(project: ProjectCreate):
-    # Validation of each place using API
-    for place in project.places:
-        if not await verify_place_exists(place.external_id):
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-
-    # Checking duplicates inside of request
     ext_ids = [p.external_id for p in project.places]
     if len(ext_ids) != len(set(ext_ids)):
         raise HTTPException(status_code=400, detail="Duplicate places in request")
 
-    # Validation of each place using API
     for place in project.places:
-        exists = await verify_place_exists(place.external_id)
-        if not exists:
+        if not await verify_place_exists(place.external_id):
             raise HTTPException(
                 status_code=400,
-                detail=f"Place with external ID {place.external_id} does not exist in Art Institute API"
+                detail=f"Place with ID {place.external_id} not found in Art Institute API"
             )
 
     project_data = jsonable_encoder(project)
     project_data["is_completed"] = False
 
-
     result = await projects_collection.insert_one(project_data)
-    return {**project_data, "id": str(result.inserted_id)}
+
+    project_data["id"] = str(result.inserted_id)
+
+    return project_data
 
 
 @app.delete("/projects/{project_id}")

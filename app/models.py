@@ -13,14 +13,14 @@ class ProjectBase(BaseModel):
     start_date: Optional[date] = None
 
 class ProjectCreate(ProjectBase):
-    places: List[Place] = Field(default_factory=list, max_items=10)
+    places: List[Place] = Field(default_factory=list, max_length=10)
 
 
 class ListOfPlaces(BaseModel):
-    places: List[Place] = Field(default_factory=list, max_items=10)
+    places: List[Place] = Field(default_factory=list, max_length=10)
 
 class AddingOfPlaces(BaseModel):
-    places: List[Place] = Field(default_factory=list, max_items=10, min_items=1)
+    places: List[Place] = Field(default_factory=list, max_length=10, min_length=1)
 
 
 class ProjectResponse(ProjectBase):
